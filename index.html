@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plurimarketing — Task Manager</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F7F6F2;
+            --surface: #FFFFFF;
+            --border: #E8E6DF;
+            --text: #1A1916;
+            --muted: #8A887F;
+            --hint: #B8B5AC;
+            --s1: #4A3FA8;
+            --s1bg: #EEEDFE;
+            --s2: #0C6B50;
+            --s2bg: #E1F5EE;
+            --s3: #7A4500;
+            --s3bg: #FEF0DC;
+            --s4: #0B4F8A;
+            --s4bg: #E4F0FB;
+            --done-bg: #F0FBF6;
+            --done-border: #B8E8D4;
+            --done-text: #2D7A5A;
+            --accent: #4A3FA8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-mark {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-mark svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .logo-name {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-left: 4px;
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            width: 140px;
+            height: 5px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            transition: width .4s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'DM Mono', monospace;
+            white-space: nowrap;
+        }
+
+        .reset-btn {
+            font-size: 12px;
+            padding: 5px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all .15s;
+        }
+
+        .reset-btn:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 36px 40px 80px;
+        }
+
+        .intro {
+            margin-bottom: 32px;
+            padding: 20px 24px;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .intro-text h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+
+        .intro-text p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-n {
+            font-size: 22px;
+            font-weight: 600;
+            font-family: 'DM Mono', monospace;
+            color: var(--accent);
+        }
+
+        .stat-l {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        .week-section {
+            margin-bottom: 28px;
+        }
+
+        .week-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .week-pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-family: 'DM Mono', monospace;
+            letter-spacing: .02em;
+        }
+
+        .week-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .week-progress-mini {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--hint);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .tasks-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .tasks-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .task-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 13px 10px;
+            cursor: pointer;
+            transition: border-color .15s, transform .1s, background .2s;
+            position: relative;
+            user-select: none;
+        }
+
+        .task-card:hover {
+            border-color: #C8C5BC;
+            transform: translateY(-1px);
+        }
+
+        .task-card.done {
+            background: var(--done-bg);
+            border-color: var(--done-border);
+        }
+
+        .task-card.done .task-title {
+            text-decoration: line-through;
+            color: var(--done-text);
+            opacity: .7;
+        }
+
+        .task-card.done .task-detail {
+            opacity: .5;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .card-date {
+            font-size: 10px;
+            color: var(--muted);
+            font-family: 'DM Mono', monospace;
+            font-weight: 500;
+        }
+
+        .checkmark {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            border: 1.5px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all .2s;
+            background: transparent;
+        }
+
+        .task-card.done .checkmark {
+            background: var(--done-text);
+            border-color: var(--done-text);
+        }
+
+        .checkmark svg {
+            display: none;
+        }
+
+        .task-card.done .checkmark svg {
+            display: block;
+        }
+
+        .phase-tag {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-family: 'DM Mono', monospace;
+            letter-spacing: .04em;
+        }
+
+        .task-title {
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.35;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+
+        .task-detail {
+            font-size: 10.5px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .task-time {
+            font-size: 9.5px;
+            color: var(--hint);
+            margin-top: 7px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .today-tag {
+            position: absolute;
+            top: -1px;
+            right: 10px;
+            background: var(--s3);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 0 0 6px 6px;
+            letter-spacing: .04em;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .leg {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .leg-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--hint);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-mark">
+                <svg viewBox="0 0 18 18" fill="none">
+                    <rect x="2" y="2" width="6" height="6" rx="1.5" fill="white" opacity=".9" />
+                    <rect x="10" y="2" width="6" height="6" rx="1.5" fill="white" opacity=".6" />
+                    <rect x="2" y="10" width="6" height="6" rx="1.5" fill="white" opacity=".6" />
+                    <rect x="10" y="10" width="6" height="6" rx="1.5" fill="white" opacity=".3" />
+                </svg>
+            </div>
+            <span class="logo-name">Plurimarketing <span class="logo-sub">— Plan IA 30 jours</span></span>
+        </div>
+        <div class="header-right">
+            <div class="progress-wrap">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="pbar" style="width:0%"></div>
+                </div>
+                <span class="progress-text" id="ptxt">0/20</span>
+            </div>
+            <button class="reset-btn" onclick="resetAll()">Réinitialiser</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="intro">
+            <div class="intro-text">
+                <h1>Plan Plurimarketing — Avril · Mai 2025</h1>
+                <p>20 sessions de 2h · 9h00–11h00 · Du 16 avril au 14 mai</p>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-n" id="s-done">0</div>
+                    <div class="stat-l">Complétées</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-n" id="s-left">20</div>
+                    <div class="stat-l">Restantes</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-n" id="s-pct">0%</div>
+                    <div class="stat-l">Progression</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="calendar"></div>
+
+        <div class="legend">
+            <div class="leg">
+                <div class="leg-dot" style="background:#4A3FA8"></div>S1 — Fondation
+            </div>
+            <div class="leg">
+                <div class="leg-dot" style="background:#0C6B50"></div>S2 — CRM &amp; SEO
+            </div>
+            <div class="leg">
+                <div class="leg-dot" style="background:#7A4500"></div>S3 — Prospection IA
+            </div>
+            <div class="leg">
+                <div class="leg-dot" style="background:#0B4F8A"></div>S4 — Agents &amp; pipeline
+            </div>
+        </div>
+
+        <div class="footer">Plurilogic · Plurimarketing · 2025 · Cliquez sur une carte pour marquer comme complétée
+        </div>
+    </main>
+
+    <script>
+        const TASKS = [
+            { w: 1, d: "Mer 16 avr", today: true, t: "Setup Claude Code + Skills", x: "Acheter Vibe Marketer Skills · Installer Claude Code · Créer compte et configurer l'environnement", pb: "#EEEDFE", pt: "#4A3FA8", tag: "S1" },
+            { w: 1, d: "Jeu 17 avr", today: false, t: "Brand memory Plurilogic", x: "Voix de marque · ICP écoles privées · 3 angles différenciateurs clés", pb: "#EEEDFE", pt: "#4A3FA8", tag: "S1" },
+            { w: 1, d: "Ven 18 avr", today: false, t: "Landing page — structure", x: "Héro + proposition de valeur · Sections clés avec Claude + Skills", pb: "#EEEDFE", pt: "#4A3FA8", tag: "S1" },
+            { w: 1, d: "Lun 22 avr", today: false, t: "Landing page — finaliser", x: "CTA + formulaire · Sophie intégrée · Publier sur Webflow ou Framer", pb: "#EEEDFE", pt: "#4A3FA8", tag: "S1" },
+            { w: 1, d: "Mar 23 avr", today: false, t: "5 posts LinkedIn prêts", x: "Rédiger avec Claude Skills · Planifier dans Buffer · Calendrier éditorial 1 mois", pb: "#EEEDFE", pt: "#4A3FA8", tag: "S1" },
+            { w: 2, d: "Mer 24 avr", today: false, t: "HubSpot — configuration", x: "Pipeline + formulaires + tracking · Connecter landing page au CRM", pb: "#E1F5EE", pt: "#0C6B50", tag: "S2" },
+            { w: 2, d: "Jeu 25 avr", today: false, t: "Recherche mots-clés SEO", x: "Semrush ou Surfer · 10 requêtes cibles écoles privées Canada", pb: "#E1F5EE", pt: "#0C6B50", tag: "S2" },
+            { w: 2, d: "Ven 26 avr", today: false, t: "Article SEO #1", x: "Logiciel gestion école privée Québec · Optimisé AEO et ChatGPT · Publier", pb: "#E1F5EE", pt: "#0C6B50", tag: "S2" },
+            { w: 2, d: "Lun 29 avr", today: false, t: "Article SEO #2", x: "School management software Ontario · Publier et indexer Google", pb: "#E1F5EE", pt: "#0C6B50", tag: "S2" },
+            { w: 2, d: "Mar 30 avr", today: false, t: "Email nurturing — séquence", x: "3 emails automatiques HubSpot pour leads entrants · Tester les triggers", pb: "#E1F5EE", pt: "#0C6B50", tag: "S2" },
+            { w: 3, d: "Mer 1 mai", today: false, t: "Clay — compte + ICP", x: "Configurer Clay Starter (149$/mois) · Profil école cible hors-Québec", pb: "#FEF0DC", pt: "#7A4500", tag: "S3" },
+            { w: 3, d: "Jeu 2 mai", today: false, t: "Liste 100 prospects", x: "Clay : écoles Ontario + BC + Alberta · Enrichir contacts décideurs", pb: "#FEF0DC", pt: "#7A4500", tag: "S3" },
+            { w: 3, d: "Ven 3 mai", today: false, t: "Emails prospection IA", x: "Claude rédige variantes par type d'école · Montessori + micro-école", pb: "#FEF0DC", pt: "#7A4500", tag: "S3" },
+            { w: 3, d: "Lun 6 mai", today: false, t: "Instantly — séquences outreach", x: "3 touchpoints configurés · Test sur 20 leads pilotes · Valider délivrabilité", pb: "#FEF0DC", pt: "#7A4500", tag: "S3" },
+            { w: 3, d: "Mar 7 mai", today: false, t: "LinkedIn outreach ciblée", x: "20 connexions directeurs d'école · Messages personnalisés Claude · Suivi HubSpot", pb: "#FEF0DC", pt: "#7A4500", tag: "S3" },
+            { w: 4, d: "Mer 8 mai", today: false, t: "Agent Claude — Gmail MCP", x: "Configurer agent suivi réponses · Templates relance automatique · Tester", pb: "#E4F0FB", pt: "#0B4F8A", tag: "S4" },
+            { w: 4, d: "Jeu 9 mai", today: false, t: "Calendly + démos", x: "Intégrer Calendly sur landing page · Connecter à HubSpot pipeline", pb: "#E4F0FB", pt: "#0B4F8A", tag: "S4" },
+            { w: 4, d: "Ven 10 mai", today: false, t: "Sophie — optimiser réponses", x: "Améliorer agent IA landing page · Tester scénarios objections clients", pb: "#E4F0FB", pt: "#0B4F8A", tag: "S4" },
+            { w: 4, d: "Lun 13 mai", today: false, t: "Revue pipeline + ajustements", x: "Analyser résultats 3 semaines · Optimiser séquences qui convertissent", pb: "#E4F0FB", pt: "#0B4F8A", tag: "S4" },
+            { w: 4, d: "Mar 14 mai", today: false, t: "Bilan + plan mois 2", x: "Mesurer KPIs · Décider si n8n nécessaire · Préparer stratégie de scale", pb: "#E4F0FB", pt: "#0B4F8A", tag: "S4" },
+        ];
+
+        const WEEKS = {
+            1: "Semaine 1 — Fondation (16–23 avril)",
+            2: "Semaine 2 — CRM & SEO (24–30 avril)",
+            3: "Semaine 3 — Prospection IA (1–7 mai)",
+            4: "Semaine 4 — Agents & pipeline (8–14 mai)",
+        };
+
+        let done = [];
+        try { done = JSON.parse(localStorage.getItem('pm_tasks') || '[]'); } catch (e) { }
+
+        function save() { try { localStorage.setItem('pm_tasks', JSON.stringify(done)); } catch (e) { } }
+
+        function toggle(i) {
+            const idx = done.indexOf(i);
+            if (idx > -1) done.splice(idx, 1); else done.push(i);
+            save();
+            render();
+        }
+
+        function resetAll() {
+            if (confirm('Réinitialiser toute la progression ?')) {
+                done = [];
+                save();
+                render();
+            }
+        }
+
+        function render() {
+            const cal = document.getElementById('calendar');
+            cal.innerHTML = '';
+            let curW = 0, grid;
+
+            TASKS.forEach((t, i) => {
+                if (t.w !== curW) {
+                    curW = t.w;
+                    const wTasks = TASKS.filter(x => x.w === curW);
+                    const wDone = wTasks.filter((x, j) => done.includes(TASKS.indexOf(x))).length;
+
+                    const sec = document.createElement('div');
+                    sec.className = 'week-section';
+                    sec.innerHTML = `<div class="week-header">
+        <span class="week-pill" style="background:${t.pb};color:${t.pt}">${t.tag}</span>
+        <span class="week-title">${WEEKS[curW]}</span>
+        <span class="week-progress-mini">${wDone}/${wTasks.length}</span>
+      </div>`;
+                    grid = document.createElement('div');
+                    grid.className = 'tasks-grid';
+                    sec.appendChild(grid);
+                    cal.appendChild(sec);
+                }
+
+                const isDone = done.includes(i);
+                const card = document.createElement('div');
+                card.className = 'task-card' + (isDone ? ' done' : '');
+                card.onclick = () => toggle(i);
+                card.innerHTML = `
+      ${t.today ? '<div class="today-tag">DEMAIN</div>' : ''}
+      <div class="card-top">
+        <span class="card-date">${t.d}</span>
+        <div class="checkmark">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+            <path d="M1.5 5L4 7.5L8.5 2.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <span class="phase-tag" style="background:${t.pb};color:${t.pt}">${t.tag}</span>
+      <div class="task-title">${t.t}</div>
+      <div class="task-detail">${t.x}</div>
+      <div class="task-time">2h · 9h00–11h00</div>
+    `;
+                grid.appendChild(card);
+            });
+
+            const pct = Math.round(done.length / TASKS.length * 100);
+            document.getElementById('pbar').style.width = pct + '%';
+            document.getElementById('ptxt').textContent = done.length + '/20';
+            document.getElementById('s-done').textContent = done.length;
+            document.getElementById('s-left').textContent = TASKS.length - done.length;
+            document.getElementById('s-pct').textContent = pct + '%';
+        }
+
+        render();
+    </script>
+</body>
+
+</html>
